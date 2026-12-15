@@ -57,7 +57,10 @@ LABEL org.opencontainers.image.title="BookLore" \
 ENV JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:+UseCompactObjectHeaders -XX:+UseStringDeduplication -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
 
 ARG TARGETARCH
-RUN apk update && apk add --no-cache su-exec libstdc++ libgcc && \
+# apk upgrade applies Alpine security fixes published after the base image was built.
+# Bump OS_REFRESH to rebuild this layer when the base image itself has not changed.
+ARG OS_REFRESH=2026-12-15
+RUN apk update && apk upgrade --no-cache && apk add --no-cache su-exec libstdc++ libgcc && \
     mkdir -p /bookdrop
 
 COPY docker/unrar/unrar-${TARGETARCH} /usr/local/bin/unrar
