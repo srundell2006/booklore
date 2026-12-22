@@ -10,7 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # calibre from Debian repos gives headless conversion tooling without the Qt desktop app.
 # poppler-utils is required for PDF input; fonts and xdg-utils are runtime deps of ebook-convert.
 # Bump OS_REFRESH to rebuild this layer (and pick up new Debian security updates) when the base image has not changed.
-ARG OS_REFRESH=2026-12-15
+ARG OS_REFRESH=2026-12-22
 RUN apt-get update && apt-get -y upgrade && apt-get install --no-install-recommends -y \
         calibre \
         python3 \
