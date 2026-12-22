@@ -28,7 +28,7 @@ export interface SeriesBooksState {
 }
 
 /** Encodes every reserved character: Angular's default codec leaves '+' as it is, which the server reads as a space. */
-const QUERY_CODEC: HttpParameterCodec = {
+export const QUERY_CODEC: HttpParameterCodec = {
   encodeKey: key => encodeURIComponent(key),
   encodeValue: value => encodeURIComponent(value),
   decodeKey: key => decodeURIComponent(key),

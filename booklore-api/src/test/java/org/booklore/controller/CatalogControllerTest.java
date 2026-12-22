@@ -273,9 +273,41 @@ class CatalogControllerTest extends CatalogDatabaseTest {
                 .andExpect(jsonPath("$.books[0].metadata.title").value("Book 0"));
     }
 
+    @Test
+    void searchShapeAndPaging() throws Exception {
+        signIn(viewer(adminUser, true));
+
+        // The fixture's 55 books are all named "Book n"
+        mockMvc.perform(get("/api/v1/catalog/search").param("q", "book"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.*", hasSize(4)))
+                .andExpect(jsonPath("$.total").value(55))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(50))
+                .andExpect(jsonPath("$.books", hasSize(50)))
+                .andExpect(jsonPath("$.books[0].metadata.title").value("Book 0"));
+        mockMvc.perform(get("/api/v1/catalog/search").param("q", "book").param("page", "1"))
+                .andExpect(jsonPath("$.total").value(55))
+                .andExpect(jsonPath("$.books", hasSize(5)));
+
+        mockMvc.perform(get("/api/v1/catalog/search").param("q", "book").param("page", "-1").param("size", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1));
+        mockMvc.perform(get("/api/v1/catalog/search").param("q", "book")
+                        .param("page", String.valueOf(Integer.MAX_VALUE)).param("size", "1000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100))
+                .andExpect(jsonPath("$.books", hasSize(0)));
+        mockMvc.perform(get("/api/v1/catalog/search"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"total\":0,\"page\":0,\"size\":50,\"books\":[]}", JsonCompareMode.STRICT));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/catalog/counts", "/api/v1/catalog/magic-counts", "/api/v1/catalog/rows/random",
-            "/api/v1/catalog/series/books?name=Saga", "/api/v1/catalog/series/books"})
+            "/api/v1/catalog/series/books?name=Saga", "/api/v1/catalog/series/books",
+            "/api/v1/catalog/search?q=saga", "/api/v1/catalog/search"})
     void withoutAUserNothingIsAnswered(String path) throws Exception {
         MockMvc secured = MockMvcBuilders.webAppContextSetup(context).addFilters(springSecurityFilterChain).build();
 

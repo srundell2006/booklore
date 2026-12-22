@@ -1,0 +1,116 @@
+// The layout does not scroll; each page scrolls its own content
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: calc(100dvh - 5rem);
+  padding: 1rem;
+  overflow-y: auto;
+
+  @media (min-width: 768px) {
+    height: calc(100dvh - 5.6rem);
+  }
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.results-title {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.results-count {
+  color: var(--text-secondary-color);
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.result {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+a.result:hover,
+a.result:focus-visible {
+  background-color: var(--surface-hover);
+}
+
+.result-cover {
+  flex: none;
+  width: 50px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 4px;
+  background-color: var(--surface-ground);
+}
+
+.result-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.result-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.result-authors {
+  font-size: 0.9rem;
+  color: var(--text-secondary-color);
+}
+
+.result-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary-color);
+  background-color: var(--surface-hover);
+  border-radius: 4px;
+}
+
+.series-badge {
+  color: var(--p-primary-color);
+  background-color: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
+}
+
+.message {
+  padding: 2rem 1rem;
+  text-align: center;
+
+  .hint {
+    color: var(--text-secondary-color);
+  }
+}
+
+.search-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--p-primary-color);
+  overflow-wrap: anywhere;
+}

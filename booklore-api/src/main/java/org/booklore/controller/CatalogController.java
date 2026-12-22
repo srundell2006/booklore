@@ -8,10 +8,12 @@ import lombok.AllArgsConstructor;
 import org.booklore.config.security.service.AuthenticationService;
 import org.booklore.exception.ApiError;
 import org.booklore.model.dto.BookLoreUser;
+import org.booklore.model.dto.catalog.BookSearchResults;
 import org.booklore.model.dto.catalog.CatalogCounts;
 import org.booklore.model.dto.catalog.DashboardRow;
 import org.booklore.model.dto.catalog.MagicShelfCounts;
 import org.booklore.model.dto.catalog.SeriesBooks;
+import org.booklore.service.catalog.BookSearchService;
 import org.booklore.service.catalog.CatalogCountService;
 import org.booklore.service.catalog.DashboardRowKind;
 import org.booklore.service.catalog.DashboardRowService;
@@ -20,7 +22,7 @@ import org.booklore.service.catalog.SeriesBooksService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "Catalog", description = "Sidebar counts, dashboard rows and series books, computed on the server so the client need not load the whole book list")
+@Tag(name = "Catalog", description = "Sidebar counts, dashboard rows, series books and search, computed on the server so the client need not load the whole book list")
 @RequestMapping("/api/v1/catalog")
 @RestController
 @AllArgsConstructor
@@ -31,6 +33,7 @@ public class CatalogController {
     private final MagicShelfCountService magicShelfCountService;
     private final DashboardRowService dashboardRowService;
     private final SeriesBooksService seriesBooksService;
+    private final BookSearchService bookSearchService;
 
     @Operation(summary = "Get sidebar counts",
             description = "Count the user's books overall, by library, by own shelf, unshelved, and their series. "
@@ -84,6 +87,21 @@ public class CatalogController {
     static int clampLimit(Integer limit) {
         if (limit == null) return SeriesBooksService.DEFAULT_LIMIT;
         return Math.clamp(limit, 1, SeriesBooksService.MAX_LIMIT);
+    }
+
+    @Operation(summary = "Search the books",
+            description = "One page of the books that match every word of the text, each word in the title, subtitle, "
+                    + "series, authors, categories or a file name, or whose ISBN the text is. Best match first. A blank "
+                    + "text matches nothing. total counts the matches on all pages.")
+    @ApiResponse(responseCode = "200", description = "Page returned successfully")
+    @GetMapping("/search")
+    public ResponseEntity<BookSearchResults> search(
+            @Parameter(description = "The text to look for") @RequestParam(required = false) String q,
+            @Parameter(description = "The page, from 0 (default 0)") @RequestParam(required = false) Integer page,
+            @Parameter(description = "How many books a page holds, 1 to 100 (default 50)") @RequestParam(required = false) Integer size) {
+        int pageSize = size == null ? BookSearchService.DEFAULT_SIZE : Math.clamp(size, 1, BookSearchService.MAX_SIZE);
+        int pageNumber = page == null ? 0 : Math.clamp(page, 0, Integer.MAX_VALUE / pageSize);
+        return ResponseEntity.ok(bookSearchService.search(currentUser(), q, pageNumber, pageSize));
     }
 
     private BookLoreUser currentUser() {
