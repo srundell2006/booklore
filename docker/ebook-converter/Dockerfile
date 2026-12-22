@@ -3,7 +3,7 @@
 # Wraps Calibre's `ebook-convert` CLI in a minimal HTTP service so BookLore can
 # convert MOBI/AZW3/PDF/etc. to EPUB without bundling Calibre into its own image
 # and without needing Docker socket access.
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
