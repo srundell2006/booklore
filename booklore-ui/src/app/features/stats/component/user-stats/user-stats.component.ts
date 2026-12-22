@@ -4,6 +4,8 @@ import {Subject} from 'rxjs';
 import {CdkDragDrop, DragDropModule} from '@angular/cdk/drag-drop';
 import {DialogModule} from 'primeng/dialog';
 import {ButtonModule} from 'primeng/button';
+import {BookService} from '../../../book/service/book.service';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 import {UserService} from '../../../settings/user-management/user.service';
 import {takeUntil} from 'rxjs/operators';
 import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
@@ -37,6 +39,7 @@ import {UserChartConfig, UserChartConfigService} from './service/user-chart-conf
   standalone: true,
   imports: [
     CommonModule,
+    BookListErrorComponent,
     DragDropModule,
     DialogModule,
     ButtonModule,
@@ -72,6 +75,7 @@ export class UserStatsComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   private userService = inject(UserService);
+  protected readonly bookListFailed$ = inject(BookService).bookListFailed$;
   private chartConfigService = inject(UserChartConfigService);
 
   public currentYear = new Date().getFullYear();

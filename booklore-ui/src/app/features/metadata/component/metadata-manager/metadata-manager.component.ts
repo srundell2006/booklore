@@ -20,6 +20,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {Subscription} from 'rxjs';
 import {ExternalDocLinkComponent} from '../../../../shared/components/external-doc-link/external-doc-link.component';
 import {TranslocoDirective, TranslocoPipe, TranslocoService} from '@jsverse/transloco';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 
 interface MetadataItem {
   value: string;
@@ -43,6 +44,7 @@ interface TabConfig {
   selector: 'app-metadata-manager',
   standalone: true,
   imports: [
+    BookListErrorComponent,
     CommonModule,
     FormsModule,
     Tabs,
@@ -69,6 +71,7 @@ interface TabConfig {
 })
 export class MetadataManagerComponent implements OnInit, OnDestroy {
   private bookService = inject(BookService);
+  protected readonly bookListFailed$ = this.bookService.bookListFailed$;
   private bookMetadataManageService = inject(BookMetadataManageService);
   private messageService = inject(MessageService);
   private router = inject(Router);

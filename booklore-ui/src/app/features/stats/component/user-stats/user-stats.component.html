@@ -60,6 +60,10 @@
     </ng-template>
   </p-dialog>
 
+  @if (bookListFailed$ | async) {
+    <app-book-list-error/>
+  }
+
   <!-- Charts Container -->
   <div class="charts-container" cdkDropList (cdkDropListDropped)="drop($event)">
     @for (chart of visibleCharts; track chart.id) {

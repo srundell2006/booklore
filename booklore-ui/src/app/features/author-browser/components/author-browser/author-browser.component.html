@@ -1,5 +1,7 @@
 <ng-container *transloco="let t; prefix: 'authorBrowser'">
-  @if (loading) {
+  @if (loading && (bookListFailed$ | async)) {
+    <app-book-list-error/>
+  } @else if (loading) {
     <div class="loading-state">
       <p-progressSpinner
         [style]="{'width': '60px', 'height': '60px'}"

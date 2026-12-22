@@ -91,7 +91,7 @@ export class BookBrowserEntityService {
     return this.bookService.bookState$.pipe(
       map(bookState => ({
         ...bookState,
-        books: (bookState.books || []).filter(book => !book.shelves || book.shelves.length === 0)
+        books: bookState.books?.filter(book => !book.shelves || book.shelves.length === 0) ?? null
       })),
       map(bookState => this.processBookState(bookState, sortOption))
     );
@@ -153,7 +153,7 @@ export class BookBrowserEntityService {
       this.magicShelfService.getShelf(magicShelfId)
     ]).pipe(
       map(([bookState, magicShelf]) => {
-        if (!bookState.loaded || bookState.error || !magicShelf?.filterJson) {
+        if (!bookState.loaded || !magicShelf?.filterJson) {
           return bookState;
         }
         const allBooks = bookState.books ?? [];
@@ -169,7 +169,7 @@ export class BookBrowserEntityService {
   private fetchBooks(bookFilter: (book: Book) => boolean, sortOption: SortOption): Observable<BookState> {
     return this.bookService.bookState$.pipe(
       map(bookState => {
-        if (bookState.loaded && !bookState.error) {
+        if (bookState.loaded) {
           const filteredBooks = bookState.books?.filter(bookFilter) || [];
           const sortedBooks = this.sortService.applySort(filteredBooks, sortOption);
           return {...bookState, books: sortedBooks};
@@ -180,7 +180,7 @@ export class BookBrowserEntityService {
   }
 
   private processBookState(bookState: BookState, sortOption: SortOption): BookState {
-    if (bookState.loaded && !bookState.error) {
+    if (bookState.loaded) {
       const sortedBooks = this.sortService.applySort(bookState.books || [], sortOption);
       return {...bookState, books: sortedBooks};
     }

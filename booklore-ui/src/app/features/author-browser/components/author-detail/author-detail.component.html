@@ -122,6 +122,8 @@
                   </virtual-scroller>
                 }
               </div>
+            } @else if (bookListFailed$ | async) {
+              <app-book-list-error/>
             }
           </p-tabpanel>
 

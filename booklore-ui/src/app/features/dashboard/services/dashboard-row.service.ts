@@ -7,6 +7,7 @@ import {LocalWriteService} from '../../../core/services/catalog-write.intercepto
 import {BookService} from '../../book/service/book.service';
 import {BookStateService} from '../../book/service/book-state.service';
 import {isAppErrorBody} from '../../book/service/catalog-counts.service';
+import {bookListStatus} from '../../book/model/state/book-state.model';
 import {Book} from '../../book/model/book.model';
 import {CatalogRowKind, CatalogRowResponse} from '../../book/model/catalog.model';
 import {ScrollerType} from '../models/dashboard-config.model';
@@ -76,7 +77,7 @@ export class DashboardRowService {
         legacyMode = true;
         subscriptions.add(legacy().subscribe(listBooks => {
           books = listBooks;
-          emit(this.bookStateService.getCurrentBookState().loaded ? 'ready' : 'loading');
+          emit(bookListStatus(this.bookStateService.getCurrentBookState()));
         }));
       };
 

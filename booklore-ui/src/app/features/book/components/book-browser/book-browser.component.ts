@@ -59,6 +59,7 @@ import {AppSettingsService} from '../../../../shared/service/app-settings.servic
 import {MultiSortPopoverComponent} from './sorting/multi-sort-popover/multi-sort-popover.component';
 import {SortService} from '../../service/sort.service';
 import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {BookListErrorComponent} from '../book-list-error/book-list-error.component';
 
 export enum EntityType {
   LIBRARY = 'Library',
@@ -74,6 +75,7 @@ export enum EntityType {
   templateUrl: './book-browser.component.html',
   styleUrls: ['./book-browser.component.scss'],
   imports: [
+    BookListErrorComponent,
     Button, VirtualScrollerModule, BookCardComponent, AsyncPipe, ProgressSpinner, Menu, InputText, FormsModule,
     BookTableComponent, BookFilterComponent, Tooltip, NgClass, NgStyle, Popover,
     Checkbox, Slider, Divider, MultiSelect, TieredMenu, BadgeModule, MultiSortPopoverComponent, TranslocoDirective
@@ -655,7 +657,7 @@ export class BookBrowserComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.bookStateSubscription = this.bookState$
       .pipe(
-        filter(state => state.loaded && !state.error),
+        filter(state => state.loaded),
         takeUntil(this.destroy$),
         map(state => state.books || [])
       )

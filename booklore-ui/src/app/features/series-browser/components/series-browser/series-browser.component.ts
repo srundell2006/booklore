@@ -18,6 +18,7 @@ import {ReadStatus} from '../../../book/model/book.model';
 import {PageTitleService} from '../../../../shared/service/page-title.service';
 import {SeriesScalePreferenceService} from '../../service/series-scale-preference.service';
 import {Router} from '@angular/router';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 
 interface FilterOption {
   label: string;
@@ -35,6 +36,7 @@ interface SortOption {
   templateUrl: './series-browser.component.html',
   styleUrls: ['./series-browser.component.scss'],
   imports: [
+    BookListErrorComponent,
     AsyncPipe,
     NgStyle,
     FormsModule,
@@ -63,6 +65,7 @@ export class SeriesBrowserComponent implements OnInit {
   protected seriesScaleService = inject(SeriesScalePreferenceService);
 
   bookState$ = this.bookService.bookState$;
+  protected readonly bookListFailed$ = this.bookService.bookListFailed$;
 
   screenWidth = window.innerWidth;
 

@@ -22,6 +22,7 @@ import {UserService} from '../../../settings/user-management/user.service';
 import {AuthorMatchComponent} from '../author-match/author-match.component';
 import {AuthorEditorComponent} from '../author-editor/author-editor.component';
 import {PageTitleService} from '../../../../shared/service/page-title.service';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 
 @Component({
   selector: 'app-author-detail',
@@ -29,6 +30,7 @@ import {PageTitleService} from '../../../../shared/service/page-title.service';
   templateUrl: './author-detail.component.html',
   styleUrls: ['./author-detail.component.scss'],
   imports: [
+    BookListErrorComponent,
     AsyncPipe,
     NgClass,
     NgStyle,
@@ -54,6 +56,7 @@ export class AuthorDetailComponent implements OnInit, AfterViewChecked {
   private router = inject(Router);
   private authorService = inject(AuthorService);
   private bookService = inject(BookService);
+  protected readonly bookListFailed$ = this.bookService.bookListFailed$;
   private messageService = inject(MessageService);
   protected coverScalePreferenceService = inject(CoverScalePreferenceService);
   protected bookCardOverlayPreferenceService = inject(BookCardOverlayPreferenceService);

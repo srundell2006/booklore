@@ -18,6 +18,8 @@ import {ReadingJourneyChartComponent} from './charts/reading-journey-chart/readi
 import {LibrariesSummaryService} from './service/libraries-summary.service';
 import {LibraryFilterService, LibraryOption} from './service/library-filter.service';
 import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {BookService} from '../../../book/service/book.service';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 
 interface ChartConfig {
   id: string;
@@ -30,6 +32,7 @@ interface ChartConfig {
   selector: 'app-library-stats',
   standalone: true,
   imports: [
+    BookListErrorComponent,
     CommonModule,
     FormsModule,
     Select,
@@ -52,6 +55,7 @@ interface ChartConfig {
 export class LibraryStatsComponent implements OnInit, OnDestroy {
   private readonly libraryFilterService = inject(LibraryFilterService);
   private readonly librariesSummaryService = inject(LibrariesSummaryService);
+  protected readonly bookListFailed$ = inject(BookService).bookListFailed$;
   private readonly t = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 

@@ -25,6 +25,7 @@ import {ActivatedRoute, NavigationStart, Router} from '@angular/router';
 import {UserService} from '../../../settings/user-management/user.service';
 import {BookService} from '../../../book/service/book.service';
 import {Book, ReadStatus} from '../../../book/model/book.model';
+import {BookListErrorComponent} from '../../../book/components/book-list-error/book-list-error.component';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -56,6 +57,7 @@ const DEFAULT_SORT_DIRECTIONS: Record<string, SortDirection> = {
   templateUrl: './author-browser.component.html',
   styleUrls: ['./author-browser.component.scss'],
   imports: [
+    BookListErrorComponent,
     AsyncPipe,
     NgStyle,
     FormsModule,
@@ -81,6 +83,7 @@ export class AuthorBrowserComponent implements OnInit, OnDestroy {
 
   private authorService = inject(AuthorService);
   private bookService = inject(BookService);
+  protected readonly bookListFailed$ = this.bookService.bookListFailed$;
   private messageService = inject(MessageService);
   private pageTitle = inject(PageTitleService);
   private scrollService = inject(BookBrowserScrollService);

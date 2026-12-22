@@ -1,9 +1,9 @@
 import {inject, Injectable} from '@angular/core';
-import {first, forkJoin, Observable, of, Subject, throwError} from 'rxjs';
+import {defer, first, forkJoin, Observable, of, Subject, Subscription, throwError} from 'rxjs';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {catchError, distinctUntilChanged, filter, finalize, map, shareReplay, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {AdditionalFile, Book, BookDeletionResponse, BookRecommendation, BookSetting, BookStatusUpdateResponse, BookType, CreatePhysicalBookRequest, PersonalRatingUpdateResponse, ReadStatus} from '../model/book.model';
-import {BookState} from '../model/state/book-state.model';
+import {BookState, isBookListFailed} from '../model/state/book-state.model';
 import {Library} from '../model/library.model';
 import {API_CONFIG} from '../../../core/config/api-config';
 import {MessageService} from 'primeng/api';
@@ -14,6 +14,12 @@ import {BookStateService} from './book-state.service';
 import {BookChange, BookSocketService} from './book-socket.service';
 import {BookPatchService} from './book-patch.service';
 import {TranslocoService} from '@jsverse/transloco';
+
+/**
+ * After a failed download of the list, new subscribers do not start another one for this long. A page that shows
+ * something else after a failure can subscribe again because of it, and would otherwise retry in a tight loop.
+ */
+export const BOOK_LIST_RETRY_COOLDOWN_MS = 10_000;
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +37,8 @@ export class BookService {
   private bookPatchService = inject(BookPatchService);
   private readonly t = inject(TranslocoService);
 
-  private loading$: Observable<Book[]> | null = null;
+  private download: Subscription | null = null;
+  private lastFailureAt = 0;
 
   private readonly bookChangesSubject = new Subject<BookChange[]>();
   /** Every batch of websocket changes to books, whether or not the list is loaded. */
@@ -42,13 +49,13 @@ export class BookService {
       distinctUntilChanged()
     ).subscribe(token => {
       if (token === null) {
+        // The list still downloading belongs to the user who signed out
+        this.download?.unsubscribe();
         this.bookStateService.reset();
-        this.loading$ = null;
       } else {
         const current = this.bookStateService.getCurrentBookState();
-        if (current.loaded && !current.books) {
+        if (!current.books && (current.loaded || current.error)) {
           this.bookStateService.markUnloaded();
-          this.loading$ = null;
         }
       }
     });
@@ -59,35 +66,52 @@ export class BookService {
   /**
    * The full book list. The first subscriber starts its download, which is large, so the pages shown before
    * a grid (the dashboard, the sidebar, the detail page) read the counts and rows from the server instead.
+   * After a failed download, a subscriber that comes once the cooldown is over starts it again.
    */
-  bookState$ = this.bookStateService.bookState$.pipe(
-    tap(state => {
-      if (!state.loaded && !state.error && !this.loading$) {
-        this.bookStateService.markFetching();
-        this.loading$ = this.fetchBooks().pipe(
-          shareReplay(1),
-          finalize(() => (this.loading$ = null))
-        );
-        this.loading$.subscribe();
-      }
-    })
+  bookState$: Observable<BookState> = defer(() => {
+    if (Date.now() - this.lastFailureAt >= BOOK_LIST_RETRY_COOLDOWN_MS) this.clearFailure();
+    return this.bookStateService.bookState$.pipe(tap(() => this.downloadIfNeeded()));
+  });
+
+  /** Whether to show an error in place of the books; subscribing does not start a download. */
+  readonly bookListFailed$: Observable<boolean> = this.bookStateService.bookState$.pipe(
+    map(isBookListFailed),
+    distinctUntilChanged()
   );
 
   getCurrentBookState(): BookState {
     return this.bookStateService.getCurrentBookState();
   }
 
-  private fetchBooks(): Observable<Book[]> {
-    return this.http.get<Book[]>(this.url).pipe(
-      map(bookList => {
-        this.setDownloaded(bookList);
-        return bookList;
-      }),
-      catchError(error => {
+  /** The user asks to try again after a failure, so without the cooldown. Does nothing after a logout. */
+  retryBooks(): void {
+    if (this.bookStateService.isLoaded()) {
+      this.refreshBooks();
+      return;
+    }
+    this.clearFailure();
+    this.downloadIfNeeded();
+  }
+
+  /** Back to a list not yet downloaded, which the subscribers of bookState$ then download. */
+  private clearFailure(): void {
+    if (isBookListFailed(this.bookStateService.getCurrentBookState())) this.bookStateService.markUnloaded();
+  }
+
+  private downloadIfNeeded(): void {
+    const state = this.bookStateService.getCurrentBookState();
+    if (!state.loaded && !state.error && !this.bookStateService.isFetching()) this.startDownload();
+  }
+
+  private startDownload(): void {
+    this.bookStateService.markFetching();
+    this.download = this.http.get<Book[]>(this.url).subscribe({
+      next: bookList => this.setDownloaded(bookList),
+      error: error => {
+        this.lastFailureAt = Date.now();
         this.bookStateService.setError(error.message);
-        throw error;
-      })
-    );
+      }
+    });
   }
 
   /**
@@ -101,14 +125,7 @@ export class BookService {
       return;
     }
 
-    this.bookStateService.markFetching();
-    this.http.get<Book[]>(this.url).pipe(
-      tap(bookList => this.setDownloaded(bookList)),
-      catchError(error => {
-        this.bookStateService.setError(error.message);
-        return of(null);
-      })
-    ).subscribe();
+    this.startDownload();
   }
 
   private setDownloaded(bookList: Book[]): void {

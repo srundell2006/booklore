@@ -29,37 +29,39 @@
           </div>
         </div>
 
-        <div class="library-totals" role="status" aria-live="polite">
-          <div class="total-item total-books" [title]="t('main.totalBooks')">
-            <i class="pi pi-book"></i>
-            <span class="total-label">{{ t('main.books') }}</span>
-            <span class="total-value">{{ totalBooks$ | async }}</span>
-          </div>
+        @if ((bookListFailed$ | async) === false) {
+          <div class="library-totals" role="status" aria-live="polite">
+            <div class="total-item total-books" [title]="t('main.totalBooks')">
+              <i class="pi pi-book"></i>
+              <span class="total-label">{{ t('main.books') }}</span>
+              <span class="total-value">{{ totalBooks$ | async }}</span>
+            </div>
 
-          <div class="total-item total-authors" [title]="t('main.totalAuthors')">
-            <i class="pi pi-users"></i>
-            <span class="total-label">{{ t('main.authors') }}</span>
-            <span class="total-value">{{ totalAuthors$ | async }}</span>
-          </div>
+            <div class="total-item total-authors" [title]="t('main.totalAuthors')">
+              <i class="pi pi-users"></i>
+              <span class="total-label">{{ t('main.authors') }}</span>
+              <span class="total-value">{{ totalAuthors$ | async }}</span>
+            </div>
 
-          <div class="total-item total-series" [title]="t('main.totalSeries')">
-            <i class="pi pi-bookmark"></i>
-            <span class="total-label">{{ t('main.series') }}</span>
-            <span class="total-value">{{ totalSeries$ | async }}</span>
-          </div>
+            <div class="total-item total-series" [title]="t('main.totalSeries')">
+              <i class="pi pi-bookmark"></i>
+              <span class="total-label">{{ t('main.series') }}</span>
+              <span class="total-value">{{ totalSeries$ | async }}</span>
+            </div>
 
-          <div class="total-item total-publishers" [title]="t('main.totalPublishers')">
-            <i class="pi pi-building"></i>
-            <span class="total-label">{{ t('main.publishers') }}</span>
-            <span class="total-value">{{ totalPublishers$ | async }}</span>
-          </div>
+            <div class="total-item total-publishers" [title]="t('main.totalPublishers')">
+              <i class="pi pi-building"></i>
+              <span class="total-label">{{ t('main.publishers') }}</span>
+              <span class="total-value">{{ totalPublishers$ | async }}</span>
+            </div>
 
-          <div class="total-item total-size" [title]="t('main.totalSize')">
-            <i class="pi pi-file"></i>
-            <span class="total-label">{{ t('main.librarySize') }}</span>
-            <span class="total-value">{{ totalSize$ | async }}</span>
+            <div class="total-item total-size" [title]="t('main.totalSize')">
+              <i class="pi pi-file"></i>
+              <span class="total-label">{{ t('main.librarySize') }}</span>
+              <span class="total-value">{{ totalSize$ | async }}</span>
+            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>
@@ -141,7 +143,9 @@
     </div>
   }
 
-  @if (!isLoading && hasData) {
+  @if (bookListFailed$ | async) {
+    <app-book-list-error/>
+  } @else if (!isLoading && hasData) {
     <div class="charts-grid"
          cdkDropList
          (cdkDropListDropped)="onChartReorder($event)"

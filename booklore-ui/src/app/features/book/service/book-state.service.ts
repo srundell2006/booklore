@@ -71,11 +71,14 @@ export class BookStateService {
     this.updateBookState({books: current, loaded: true, error: null});
   }
 
-  /** A failed download or refresh keeps the books already held. */
+  /**
+   * A failed refresh keeps the books already held. After a failed first download the list is still not loaded,
+   * so whoever waits for it goes on waiting for a retry instead of taking the library for empty.
+   */
   setError(error: string): void {
     this.clearPending();
     const current = this.bookStateSubject.value;
-    this.updateBookState({books: current.books, loaded: true, error});
+    this.updateBookState({books: current.books, loaded: !!current.books, error});
   }
 
   /** Asks for one more download after the one running; does nothing when none runs. */
@@ -99,7 +102,7 @@ export class BookStateService {
     this.updateBookState({books: null, loaded: true, error: null});
   }
 
-  /** At sign-in after a logout: the next subscriber of BookService.bookState$ downloads the list. */
+  /** At sign-in after a logout, or to retry a failed download: the next subscriber of BookService.bookState$ downloads the list. */
   markUnloaded(): void {
     this.clearPending();
     this.updateBookState({books: null, loaded: false, error: null});

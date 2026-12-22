@@ -7,7 +7,7 @@ import {Button} from 'primeng/button';
 import {AsyncPipe} from '@angular/common';
 import {DashboardScrollerComponent} from '../dashboard-scroller/dashboard-scroller.component';
 import {BookService} from '../../../book/service/book.service';
-import {BookState} from '../../../book/model/state/book-state.model';
+import {BookState, bookListStatus} from '../../../book/model/state/book-state.model';
 import {Book, ReadStatus} from '../../../book/model/book.model';
 import {UserService} from '../../../settings/user-management/user.service';
 import {ProgressSpinner} from 'primeng/progressspinner';
@@ -84,7 +84,7 @@ export class MainDashboardComponent implements OnInit {
       const rowState$: Observable<DashboardRowState> = kind
         ? this.dashboardRowService.row$(kind, config.maxItems || DEFAULT_MAX_ITEMS, () => this.getBooksForScroller(config))
         : this.getBooksForScroller(config).pipe(
-          map((books): DashboardRowState => ({status: this.bookService.getCurrentBookState().loaded ? 'ready' : 'loading', books}))
+          map((books): DashboardRowState => ({status: bookListStatus(this.bookService.getCurrentBookState()), books}))
         );
       state$ = rowState$.pipe(shareReplay({bufferSize: 1, refCount: true}));
       this.rowStates.set(key, state$);
