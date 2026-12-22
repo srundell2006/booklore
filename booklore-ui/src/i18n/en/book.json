@@ -774,11 +774,20 @@
   },
   "searcher": {
     "placeholder": "Title, Author, Series, Genre, or ISBN...",
-    "clearSearch": "Clear Search",
-    "bookCoverAlt": "Book Cover",
+    "clearSearch": "Clear Search"
+  },
+  "searchResults": {
+    "pageTitle": "Search",
+    "title": "Results for “{{ query }}”",
+    "count": "{{ total }} books",
+    "countOne": "1 book",
+    "prompt": "Type a title, author, series, genre or ISBN in the search box and press Enter.",
+    "noResults": "No books match “{{ query }}”.",
+    "noResultsHint": "Every word must match. Try fewer words, or check the spelling.",
+    "error": "The search failed, so there may be books that match.",
+    "searchOnline": "Search online for “{{ query }}”",
     "byPrefix": "by",
-    "noResults": "No results found",
-    "unknownAuthor": "Unknown Author"
+    "untitled": "Untitled"
   },
   "sender": {
     "title": "Send Book",

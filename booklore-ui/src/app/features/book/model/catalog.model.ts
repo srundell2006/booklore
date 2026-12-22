@@ -45,3 +45,12 @@ export interface SeriesBooks {
 
 /** 'legacy': every count is computed from the book list, as before the catalog endpoints. */
 export type CatalogMode = 'server' | 'legacy';
+
+/** GET /api/v1/catalog/search: one page of the books that match, best match first. total counts all pages. */
+export interface BookSearchResults {
+  total: number;
+  /** From 0. */
+  page: number;
+  size: number;
+  books: Book[];
+}

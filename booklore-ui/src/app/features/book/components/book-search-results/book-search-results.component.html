@@ -1,0 +1,91 @@
+<ng-container *transloco="let t; prefix: 'book.searchResults'">
+  @if (state(); as search) {
+    <div class="search-results">
+      @if (search.status === 'idle') {
+        <p class="message">{{ t('prompt') }}</p>
+      } @else {
+        <header class="results-header">
+          <h2 class="results-title">{{ t('title', {query: search.query}) }}</h2>
+          @if (search.status === 'ready' && search.total > 0) {
+            <span class="results-count">
+              {{ search.total === 1 ? t('countOne') : t('count', {total: search.total | number}) }}
+            </span>
+          }
+        </header>
+
+        @switch (search.status) {
+          @case ('loading') {
+            <ul class="results-list" aria-busy="true">
+              @for (row of placeholders; track $index) {
+                <li class="result">
+                  <p-skeleton width="50px" height="75px" borderRadius="4px"/>
+                  <div class="result-details">
+                    <p-skeleton width="40%" height="1rem"/>
+                    <p-skeleton width="25%" height="0.8rem"/>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+          @case ('error') {
+            <div class="message" role="alert">
+              <p>{{ t('error') }}</p>
+              <p-button icon="pi pi-refresh" [label]="'common.retry' | transloco" (onClick)="retry()"/>
+            </div>
+          }
+          @case ('ready') {
+            @if (search.rows.length > 0) {
+              <ul class="results-list">
+                @for (row of search.rows; track row.id) {
+                  <li>
+                    <a class="result" [routerLink]="['/book', row.id]" [queryParams]="{tab: 'view'}">
+                      <img class="result-cover" [src]="row.coverUrl" alt="" loading="lazy" decoding="async"/>
+                      <div class="result-details">
+                        <span class="result-title">{{ row.title || t('untitled') }}</span>
+                        @if (row.authors) {
+                          <span class="result-authors">{{ t('byPrefix') }} {{ row.authors }}</span>
+                        }
+                        <span class="result-badges">
+                          @if (row.series) {
+                            <span class="badge series-badge">{{ row.series }}</span>
+                          }
+                          @if (row.year) {
+                            <span class="badge">{{ row.year }}</span>
+                          }
+                          @if (row.format) {
+                            <span class="badge">{{ row.format }}</span>
+                          }
+                          <span class="badge">{{ row.libraryName }}</span>
+                        </span>
+                      </div>
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else if (search.total === 0) {
+              <div class="message">
+                <p>{{ t('noResults', {query: search.query}) }}</p>
+                <p class="hint">{{ t('noResultsHint') }}</p>
+              </div>
+            }
+
+            @if (search.total > pageSize) {
+              <p-paginator
+                [rows]="pageSize"
+                [totalRecords]="search.total"
+                [first]="search.page * pageSize"
+                (onPageChange)="onPageChange($event)"/>
+            }
+          }
+        }
+
+        @if (canLookupOnline && search.status !== 'loading') {
+          <a class="search-online" routerLink="/add-book" [queryParams]="{q: search.query}">
+            <i class="pi pi-globe"></i>
+            {{ t('searchOnline', {query: search.query}) }}
+          </a>
+        }
+      }
+    </div>
+  }
+</ng-container>

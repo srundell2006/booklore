@@ -33,6 +33,7 @@ export const routes: Routes = [
     children: [
       {path: 'dashboard', loadComponent: () => import('./features/dashboard/components/main-dashboard/main-dashboard.component').then(m => m.MainDashboardComponent), canActivate: [AuthGuard]},
       {path: 'all-books', loadComponent: () => import('./features/book/components/book-browser/book-browser.component').then(m => m.BookBrowserComponent), canActivate: [AuthGuard]},
+      {path: 'search', loadComponent: () => import('./features/book/components/book-search-results/book-search-results.component').then(m => m.BookSearchResultsComponent), canActivate: [AuthGuard]},
       {path: 'settings', loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent), canActivate: [AuthGuard]},
       {path: 'library/:libraryId/books', loadComponent: () => import('./features/book/components/book-browser/book-browser.component').then(m => m.BookBrowserComponent), canActivate: [AuthGuard]},
       {path: 'shelf/:shelfId/books', loadComponent: () => import('./features/book/components/book-browser/book-browser.component').then(m => m.BookBrowserComponent), canActivate: [AuthGuard]},
